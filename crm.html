@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CSC Student CRM – Manage Students, Fees & Schedule</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',sans-serif;background:#f0f4f8;color:#1a2a3a;overflow-x:hidden}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:#e8edf4}
+::-webkit-scrollbar-thumb{background:#2d6da8;border-radius:3px}
+
+/* ===== LOGIN SCREEN ===== */
+.login-screen{position:fixed;inset:0;z-index:9999;display:flex;background:#f0f4f8;transition:all .5s ease}
+.login-screen.hidden{opacity:0;pointer-events:none;transform:scale(1.05)}
+.login-left{flex:1;background:linear-gradient(135deg,#1a3a5c 0%,#2d6da8 100%);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:40px;color:#fff;position:relative;overflow:hidden}
+.login-left::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(circle at 30% 50%,rgba(255,255,255,.04) 0%,transparent 60%)}
+.login-left .login-brand{position:relative;z-index:1;text-align:center}
+.login-left .login-brand img{height:60px;margin-bottom:16px;filter:brightness(0) invert(1)}
+.login-left .login-brand h1{font-size:1.6rem;font-weight:800;letter-spacing:-.02em}
+.login-left .login-brand p{opacity:.7;font-size:.9rem;margin-top:4px}
+.login-left .login-illus{position:relative;z-index:1;margin-top:50px;text-align:center}
+.login-left .login-illus svg{width:280px;height:auto;opacity:.8}
+.login-left .login-illus p{font-size:.8rem;opacity:.5;margin-top:16px;max-width:320px;line-height:1.5}
+.login-right{flex:1;display:flex;justify-content:center;align-items:center;padding:40px}
+.login-card{width:100%;max-width:400px;background:#fff;border-radius:16px;padding:40px 36px;box-shadow:0 20px 60px rgba(0,0,0,.06)}
+.login-card h2{font-size:1.5rem;font-weight:700;margin-bottom:4px}
+.login-card .login-sub{color:#888;font-size:.85rem;margin-bottom:28px}
+.form-group{margin-bottom:18px}
+.form-group label{display:block;font-size:.78rem;font-weight:600;color:#555;margin-bottom:5px;text-transform:uppercase;letter-spacing:.06em}
+.form-group input,.form-group select{width:100%;padding:12px 14px;border:2px solid #e0e6ed;border-radius:8px;font-size:.9rem;outline:none;transition:border-color .3s;font-family:'Inter',sans-serif;background:#fafbfc}
+.form-group input:focus,.form-group select:focus{border-color:#2d6da8}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 28px;border:none;border-radius:8px;font-weight:600;font-size:.88rem;cursor:pointer;transition:all .3s;font-family:'Inter',sans-serif}
+.btn-primary{background:#1a3a5c;color:#fff}
+.btn-primary:hover{background:#2d6da8;transform:translateY(-2px);box-shadow:0 8px 25px rgba(26,58,92,.25)}
+.btn-primary-light{background:#eef4fb;color:#1a3a5c}
+.btn-primary-light:hover{background:#dce8f5}
+.btn-success{background:#16a34a;color:#fff}
+.btn-success:hover{background:#15803d}
+.btn-danger{background:#dc2626;color:#fff}
+.btn-danger:hover{background:#b91c1c}
+.btn-sm{padding:8px 16px;font-size:.8rem}
+.btn-block{width:100%}
+.btn-outline{background:transparent;border:2px solid #e0e6ed;color:#555}
+.btn-outline:hover{border-color:#2d6da8;color:#2d6da8}
+
+/* ===== LAYOUT ===== */
+.app-layout{display:none;height:100vh}
+.app-layout.active{display:flex}
+
+/* ===== SIDEBAR ===== */
+.sidebar{width:250px;background:#1a3a5c;color:#fff;display:flex;flex-direction:column;flex-shrink:0;transition:transform .3s}
+.sidebar-brand{padding:20px 20px 16px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:10px}
+.sidebar-brand img{height:32px;filter:brightness(0) invert(1)}
+.sidebar-brand div{font-size:.85rem;font-weight:700;line-height:1.2}
+.sidebar-brand div span{display:block;font-size:.55rem;font-weight:400;opacity:.5;letter-spacing:.12em;text-transform:uppercase}
+.sidebar-user{padding:14px 20px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:10px}
+.sidebar-user .avatar{width:36px;height:36px;border-radius:50%;background:#2d6da8;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem}
+.sidebar-user .info{font-size:.78rem;line-height:1.3}
+.sidebar-user .info .role{opacity:.5;font-size:.65rem;text-transform:uppercase;letter-spacing:.08em}
+.sidebar-nav{flex:1;padding:12px 0;overflow-y:auto}
+.sidebar-nav .nav-label{font-size:.6rem;text-transform:uppercase;letter-spacing:.12em;opacity:.35;padding:16px 20px 6px}
+.sidebar-nav a{display:flex;align-items:center;gap:12px;padding:10px 20px;color:rgba(255,255,255,.6);text-decoration:none;font-size:.82rem;font-weight:500;transition:all .2s;border-left:3px solid transparent}
+.sidebar-nav a:hover,.sidebar-nav a.active{background:rgba(255,255,255,.06);color:#fff;border-left-color:#e8b12c}
+.sidebar-nav a.active{background:rgba(255,255,255,.08)}
+.sidebar-nav a svg{width:18px;height:18px;flex-shrink:0}
+.sidebar-footer{padding:14px 20px;border-top:1px solid rgba(255,255,255,.08)}
+.sidebar-footer a{display:flex;align-items:center;gap:10px;color:rgba(255,255,255,.5);text-decoration:none;font-size:.8rem;transition:color .2s}
+.sidebar-footer a:hover{color:#fff}
+
+/* ===== MAIN ===== */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.main-header{background:#fff;padding:0 32px;height:64px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e8edf4;flex-shrink:0}
+.main-header .page-title{font-size:1.1rem;font-weight:700;display:flex;align-items:center;gap:10px}
+.main-header .page-title span{font-size:.7rem;font-weight:400;color:#888;background:#f0f4f8;padding:2px 10px;border-radius:20px}
+.main-header .header-actions{display:flex;align-items:center;gap:16px}
+.main-header .header-actions .notification{position:relative;width:36px;height:36px;border-radius:50%;background:#f0f4f8;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s}
+.main-header .header-actions .notification:hover{background:#e0e8f0}
+.main-header .header-actions .notification .dot{position:absolute;top:8px;right:8px;width:8px;height:8px;background:#dc2626;border-radius:50%;border:2px solid #fff}
+.main-content{flex:1;overflow-y:auto;padding:28px 32px 32px;background:#f0f4f8}
+
+/* ===== PORTAL BADGE ===== */
+.portal-badge{display:inline-flex;align-items:center;gap:6px;font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;padding:4px 12px;border-radius:20px}
+.portal-badge.admin{background:#1a3a5c;color:#fff}
+.portal-badge.staff{background:#2d6da8;color:#fff}
+.portal-badge.teacher{background:#e8b12c;color:#1a2a3a}
+
+/* ===== STATS CARDS ===== */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.stat-card{background:#fff;border-radius:12px;padding:20px 22px;box-shadow:0 2px 8px rgba(0,0,0,.04);transition:all .3s}
+.stat-card:hover{transform:translateY(-3px);box-shadow:0 8px 25px rgba(0,0,0,.06)}
+.stat-card .stat-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.stat-card .stat-icon.blue{background:#eef4fb;color:#2d6da8}
+.stat-card .stat-icon.green{background:#e8f5ef;color:#16a34a}
+.stat-card .stat-icon.amber{background:#fef4e6;color:#d97706}
+.stat-card .stat-icon.red{background:#fde8e8;color:#dc2626}
+.stat-card .stat-num{font-size:1.6rem;font-weight:800;line-height:1.2}
+.stat-card .stat-label{font-size:.78rem;color:#888;margin-top:2px}
+
+/* ===== CARDS & SECTIONS ===== */
+.card{background:#fff;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.04);overflow:hidden}
+.card-header{padding:18px 22px;border-bottom:1px solid #f0f4f8;display:flex;justify-content:space-between;align-items:center}
+.card-header h3{font-size:.95rem;font-weight:700}
+.card-body{padding:22px}
+.section-mb{margin-bottom:24px}
+
+/* ===== TABLE ===== */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.85rem}
+table th{text-align:left;padding:10px 14px;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#888;border-bottom:2px solid #f0f4f8;white-space:nowrap}
+table td{padding:12px 14px;border-bottom:1px solid #f0f4f8;color:#444}
+table tr:hover td{background:#fafbfc}
+table .status{padding:3px 10px;border-radius:20px;font-size:.7rem;font-weight:600}
+table .status.active{background:#e8f5ef;color:#16a34a}
+table .status.pending{background:#fef4e6;color:#d97706}
+table .status.inactive{background:#f0f0f0;color:#888}
+table .status.paid{background:#e8f5ef;color:#16a34a}
+table .status.due{background:#fde8e8;color:#dc2626}
+table .status.partial{background:#fef4e6;color:#d97706}
+
+/* ===== TABS ===== */
+.tabs{display:flex;gap:4px;background:#f0f4f8;padding:4px;border-radius:10px;margin-bottom:20px}
+.tab{flex:1;padding:10px 20px;text-align:center;border:none;background:transparent;border-radius:8px;font-weight:600;font-size:.82rem;cursor:pointer;transition:all .2s;font-family:'Inter',sans-serif;color:#666}
+.tab.active{background:#fff;color:#1a3a5c;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.tab:hover:not(.active){color:#1a3a5c}
+
+/* ===== FORM ROW ===== */
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-section{margin-bottom:20px}
+
+/* ===== SCHEDULE ===== */
+.schedule-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.schedule-card{background:#fafbfc;border-radius:10px;padding:16px;border-left:4px solid #2d6da8;transition:all .2s}
+.schedule-card:hover{background:#f0f4f8}
+.schedule-card .time{font-size:.95rem;font-weight:700;color:#1a3a5c}
+.schedule-card .course{font-size:.78rem;color:#2d6da8;font-weight:600;margin:4px 0}
+.schedule-card .batch{font-size:.72rem;color:#888}
+.schedule-card .teacher{font-size:.7rem;color:#999;margin-top:4px}
+.schedule-card .count{font-size:.7rem;color:#16a34a;font-weight:600;margin-top:4px}
+.schedule-card.teacher-card{border-left-color:#e8b12c}
+.schedule-card.teacher-card .course{color:#b45309}
+
+/* ===== FEE LIST ===== */
+.fee-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #f0f4f8}
+.fee-row:last-child{border-bottom:none}
+.fee-row .student{font-size:.85rem;font-weight:600}
+.fee-row .course{font-size:.75rem;color:#888}
+.fee-row .amount{font-weight:700;font-size:.9rem}
+
+/* ===== QUICK ACTIONS ===== */
+.quick-actions{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:24px}
+.quick-action{background:#fff;border-radius:10px;padding:16px;text-align:center;cursor:pointer;transition:all .3s;border:1px solid #e8edf4;text-decoration:none;display:block;color:inherit}
+.quick-action:hover{transform:translateY(-3px);box-shadow:0 8px 25px rgba(0,0,0,.06);border-color:#2d6da8}
+.quick-action svg{width:28px;height:28px;color:#2d6da8;margin-bottom:8px}
+.quick-action .qa-label{font-size:.78rem;font-weight:600}
+.quick-action .qa-sub{font-size:.65rem;color:#888;margin-top:2px}
+
+/* ===== MODAL ===== */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:1000;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.open{display:flex}
+.modal{background:#fff;border-radius:16px;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;box-shadow:0 25px 60px rgba(0,0,0,.15);animation:modalIn .3s ease}
+@keyframes modalIn{from{opacity:0;transform:translateY(20px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.modal-header{padding:20px 24px 16px;border-bottom:1px solid #f0f4f8;display:flex;justify-content:space-between;align-items:center}
+.modal-header h3{font-size:1.1rem;font-weight:700}
+.modal-close{width:32px;height:32px;border:none;background:#f0f4f8;border-radius:8px;cursor:pointer;font-size:1.2rem;display:flex;align-items:center;justify-content:center;color:#888;transition:all .2s}
+.modal-close:hover{background:#e0e8f0;color:#333}
+.modal-body{padding:24px}
+
+/* ===== MOBILE ===== */
+.mobile-toggle{display:none;background:none;border:none;cursor:pointer;padding:4px;color:#1a3a5c}
+@media(max-width:1024px){
+  .stats-row{grid-template-columns:repeat(2,1fr)}
+  .login-left{display:none}
+  .login-right{padding:24px}
+  .form-row{grid-template-columns:1fr}
+}
+@media(max-width:768px){
+  .sidebar{position:fixed;top:0;left:0;bottom:0;z-index:500;transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .sidebar.open+.main .main-content::before{content:'';position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:400}
+  .mobile-toggle{display:flex}
+  .stats-row{grid-template-columns:1fr}
+  .main-header{padding:0 16px}
+  .main-content{padding:16px}
+  .quick-actions{grid-template-columns:repeat(2,1fr)}
+  .schedule-grid{grid-template-columns:1fr}
+}
+
+/* ===== SCROLL ANIMATION ===== */
+.fade-in{opacity:0;transform:translateY(16px);transition:all .5s ease}
+.fade-in.show{opacity:1;transform:translateY(0)}
+</style>
+</head>
+<body>
+
+<!-- ===== LOGIN SCREEN ===== -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-left">
+    <div class="login-brand">
+      <img src="csc-logo.png" alt="CSC Computer Education">
+      <h1>CSC Computer Education</h1>
+      <p>A right place to build your career</p>
+    </div>
+    <div class="login-illus">
+      <svg viewBox="0 0 200 160" fill="none"><rect x="20" y="30" width="160" height="100" rx="12" stroke="rgba(255,255,255,.2)" stroke-width="2"/><rect x="40" y="50" width="120" height="8" rx="4" fill="rgba(255,255,255,.15)"/><rect x="40" y="66" width="80" height="6" rx="3" fill="rgba(255,255,255,.1)"/><rect x="40" y="80" width="100" height="6" rx="3" fill="rgba(255,255,255,.08)"/><circle cx="100" cy="115" r="20" stroke="rgba(255,255,255,.15)" stroke-width="2" stroke-dasharray="4 4"/><path d="M92 115l6 4 8-8" stroke="rgba(255,255,255,.3)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <p>Complete Student Management System — Manage students, track fees, schedule batches, and empower your institution.</p>
+    </div>
+  </div>
+  <div class="login-right">
+    <div class="login-card">
+      <h2>Welcome Back</h2>
+      <p class="login-sub">Sign in to access the CRM portal</p>
+      <div class="form-group">
+        <label>Select Portal</label>
+        <select id="loginPortal">
+          <option value="admin">Admin Portal</option>
+          <option value="staff">Staff Portal</option>
+          <option value="teacher">Teacher Portal</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="loginEmail" value="admin@csc.in" placeholder="Enter your email">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="loginPassword" value="password" placeholder="Enter your password">
+      </div>
+      <button class="btn btn-primary btn-block" onclick="handleLogin()">
+        Sign In
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l5 5-5 5"/></svg>
+      </button>
+      <p style="text-align:center;margin-top:16px;font-size:.75rem;color:#999">Demo: Click any portal to explore</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== APP LAYOUT ===== -->
+<div class="app-layout" id="appLayout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <img src="csc-logo.png" alt="CSC">
+      <div>
+        CSC Student CRM
+        <span>Computer Education</span>
+      </div>
+    </div>
+    <div class="sidebar-user">
+      <div class="avatar" id="sidebarAvatar">A</div>
+      <div class="info">
+        <span id="sidebarName">Admin User</span>
+        <span class="role" id="sidebarRole">Administrator</span>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-label">Main</div>
+      <a href="#" class="active" data-page="dashboard" onclick="switchPage('dashboard',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        Dashboard
+      </a>
+      <a href="#" data-page="students" onclick="switchPage('students',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+        Students
+      </a>
+      <a href="#" data-page="fees" onclick="switchPage('fees',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+        Fees &amp; Payments
+      </a>
+      <a href="#" data-page="schedule" onclick="switchPage('schedule',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Schedule
+      </a>
+
+      <div class="nav-label" style="margin-top:12px">Portals</div>
+      <a href="#" data-page="portal-switch" onclick="showPortalSwitch()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        Switch Portal
+      </a>
+
+      <div class="nav-label" style="margin-top:12px">Reports</div>
+      <a href="#" data-page="reports" onclick="switchPage('reports',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Reports
+      </a>
+      <a href="#" data-page="settings" onclick="switchPage('settings',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+        Settings
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <a href="#" onclick="handleLogout()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Logout
+      </a>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <header class="main-header">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="mobile-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')" aria-label="Menu">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="page-title" id="pageTitle">Dashboard <span id="portalBadge"></span></div>
+      </div>
+      <div class="header-actions">
+        <div class="notification" onclick="showNotification()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+          <span class="dot"></span>
+        </div>
+        <span style="font-size:.82rem;color:#555" id="headerTime"></span>
+      </div>
+    </header>
+
+    <div class="main-content" id="mainContent">
+      <!-- Content rendered by JS -->
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL ===== -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modalTitle">Add New Student</h3>
+      <button class="modal-close" onclick="closeModal()">&times;</button>
+    </div>
+    <div class="modal-body" id="modalBody">
+      <!-- Dynamic content -->
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== DATA =====
+let students = [
+  { id:1, name:'Dharani Pichandi', course:'Full-Stack Web Development', phone:'9876543210', fee:25000, paid:25000, timing:'Morning 8-10', batch:'Batch A', status:'active', teacher:'Rajesh K', enrolled:'2025-01-15' },
+  { id:2, name:'Naveen Kumar G', course:'Data Science & Analytics', phone:'9876543211', fee:30000, paid:15000, timing:'Afternoon 2-4', batch:'Batch B', status:'active', teacher:'Priya S', enrolled:'2025-02-10' },
+  { id:3, name:'Hemakumar P', course:'AI & Machine Learning', phone:'9876543212', fee:35000, paid:35000, timing:'Morning 8-10', batch:'Batch A', status:'active', teacher:'Rajesh K', enrolled:'2025-01-20' },
+  { id:4, name:'Kavitha R', course:'Cloud Computing', phone:'9876543213', fee:28000, paid:10000, timing:'Evening 6-8', batch:'Batch C', status:'active', teacher:'Suresh M', enrolled:'2025-03-01' },
+  { id:5, name:'Sathish Kumar', course:'Python Programming', phone:'9876543214', fee:15000, paid:15000, timing:'Afternoon 2-4', batch:'Batch B', status:'inactive', teacher:'Priya S', enrolled:'2024-11-10' },
+  { id:6, name:'Divya B', course:'Full-Stack Web Development', phone:'9876543215', fee:25000, paid:20000, timing:'Morning 8-10', batch:'Batch A', status:'active', teacher:'Rajesh K', enrolled:'2025-03-15' },
+  { id:7, name:'Arun P', course:'Cybersecurity', phone:'9876543216', fee:32000, paid:32000, timing:'Evening 6-8', batch:'Batch C', status:'active', teacher:'Suresh M', enrolled:'2025-02-01' },
+  { id:8, name:'Meena S', course:'Data Science & Analytics', phone:'9876543217', fee:30000, paid:5000, timing:'Morning 8-10', batch:'Batch A', status:'active', teacher:'Rajesh K', enrolled:'2025-04-01' },
+];
+
+let scheduleData = [
+  { id:1, time:'8:00 AM – 10:00 AM', course:'Full-Stack Web Development', batch:'Batch A', teacher:'Rajesh K', students:18, room:'Lab 1', days:'Mon, Wed, Fri' },
+  { id:2, time:'10:00 AM – 12:00 PM', course:'AI & Machine Learning', batch:'Batch A', teacher:'Rajesh K', students:12, room:'Lab 2', days:'Mon, Wed, Fri' },
+  { id:3, time:'2:00 PM – 4:00 PM', course:'Data Science & Analytics', batch:'Batch B', teacher:'Priya S', students:15, room:'Lab 1', days:'Tue, Thu, Sat' },
+  { id:4, time:'4:00 PM – 6:00 PM', course:'Python Programming', batch:'Batch B', teacher:'Priya S', students:20, room:'Lab 2', days:'Tue, Thu, Sat' },
+  { id:5, time:'6:00 PM – 8:00 PM', course:'Cloud Computing', batch:'Batch C', teacher:'Suresh M', students:10, room:'Lab 1', days:'Mon, Wed, Fri' },
+  { id:6, time:'6:00 PM – 8:00 PM', course:'Cybersecurity', batch:'Batch C', teacher:'Suresh M', students:8, room:'Lab 2', days:'Tue, Thu, Sat' },
+];
+
+const teachers = ['Rajesh K', 'Priya S', 'Suresh M'];
+const courses = ['Full-Stack Web Development', 'Data Science & Analytics', 'AI & Machine Learning', 'Cloud Computing', 'Python Programming', 'Cybersecurity'];
+
+// ===== STATE =====
+let currentPortal = 'admin';
+let currentPage = 'dashboard';
+
+// ===== LOGIN =====
+function handleLogin() {
+  const portal = document.getElementById('loginPortal').value;
+  currentPortal = portal;
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('appLayout').classList.add('active');
+
+  const names = { admin:'Admin User', staff:'Staff Coordinator', teacher:'Rajesh K' };
+  const roles = { admin:'Administrator', staff:'Staff Member', teacher:'Senior Teacher' };
+  document.getElementById('sidebarName').textContent = names[portal];
+  document.getElementById('sidebarRole').textContent = roles[portal];
+  document.getElementById('sidebarAvatar').textContent = names[portal][0];
+  document.getElementById('portalBadge').textContent = portal.charAt(0).toUpperCase() + portal.slice(1);
+
+  document.getElementById('loginScreen').style.display = 'none';
+  initPages();
+}
+
+function handleLogout() {
+  document.getElementById('appLayout').classList.remove('active');
+  document.getElementById('loginScreen').classList.remove('hidden');
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('sidebar').classList.remove('open');
+}
+
+// ===== PORTAL SWITCH =====
+function showPortalSwitch() {
+  openModal('Switch Portal', `
+    <p style="color:#888;margin-bottom:20px;font-size:.88rem">Select a different portal to view the system from that role's perspective.</p>
+    <div style="display:grid;gap:12px">
+      ${['admin','staff','teacher'].map(p => `
+        <button class="btn ${p === currentPortal ? 'btn-primary' : 'btn-outline'} btn-block" style="justify-content:flex-start;padding:16px 20px;gap:14px"
+          onclick="switchPortal('${p}')" ${p === currentPortal ? 'disabled' : ''}>
+          <span style="width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;
+            background:${p === 'admin' ? '#1a3a5c' : p === 'staff' ? '#2d6da8' : '#e8b12c'};color:${p === 'teacher' ? '#1a2a3a' : '#fff'}">
+            ${p[0].toUpperCase()}
+          </span>
+          <div style="text-align:left">
+            <div style="font-weight:600;font-size:.88rem">${p.charAt(0).toUpperCase() + p.slice(1)} Portal</div>
+            <div style="font-size:.72rem;color:#888;font-weight:400">${p === 'admin' ? 'Full access — students, fees, schedule, staff' : p === 'staff' ? 'Manage students & track fees' : 'View classes & mark attendance'}</div>
+          </div>
+          ${p === currentPortal ? '<span style="margin-left:auto;font-size:.7rem;color:#16a34a;font-weight:600">✓ Active</span>' : ''}
+        </button>
+      `).join('')}
+    </div>
+  `);
+}
+
+function switchPortal(portal) {
+  currentPortal = portal;
+  const names = { admin:'Admin User', staff:'Staff Coordinator', teacher:'Rajesh K' };
+  const roles = { admin:'Administrator', staff:'Staff Member', teacher:'Senior Teacher' };
+  document.getElementById('sidebarName').textContent = names[portal];
+  document.getElementById('sidebarRole').textContent = roles[portal];
+  document.getElementById('sidebarAvatar').textContent = names[portal][0];
+  document.getElementById('portalBadge').textContent = portal.charAt(0).toUpperCase() + portal.slice(1);
+  closeModal();
+  switchPage('dashboard', document.querySelector(`[data-page="dashboard"]`));
+}
+
+// ===== PAGE ROUTING =====
+function switchPage(page, el) {
+  currentPage = page;
+  document.querySelectorAll('.sidebar-nav a').forEach(a => a.classList.remove('active'));
+  if (el) el.classList.add('active');
+  document.getElementById('sidebar').classList.remove('open');
+  renderPage(page);
+}
+
+function initPages() {
+  renderPage('dashboard');
+  updateClock();
+  setInterval(updateClock, 1000);
+}
+
+function updateClock() {
+  const now = new Date();
+  document.getElementById('headerTime').textContent = now.toLocaleString('en-IN', { hour:'2-digit', minute:'2-digit', day:'numeric', month:'short', year:'numeric' });
+}
+
+// ===== RENDER =====
+function renderPage(page) {
+  const el = document.getElementById('mainContent');
+  const titleMap = {
+    dashboard:'Dashboard', students:'Students', fees:'Fees & Payments',
+    schedule:'Schedule', reports:'Reports', settings:'Settings'
+  };
+  document.querySelector('.page-title').childNodes[0].textContent = titleMap[page] || 'Dashboard';
+
+  const pages = { dashboard:renderDashboard, students:renderStudents, fees:renderFees, schedule:renderSchedule, reports:renderReports, settings:renderSettings };
+  if (pages[page]) pages[page]();
+  else el.innerHTML = '<div style="text-align:center;padding:60px;color:#888"><h2 style="margin-bottom:8px">Coming Soon</h2><p>This section is under development.</p></div>';
+}
+
+// ===== DASHBOARD =====
+function renderDashboard() {
+  const activeStudents = students.filter(s => s.status === 'active').length;
+  const totalFees = students.reduce((s, st) => s + st.fee, 0);
+  const collectedFees = students.reduce((s, st) => s + st.paid, 0);
+  const dueFees = totalFees - collectedFees;
+  const pendingPayments = students.filter(s => s.paid < s.fee).length;
+
+  const isAdmin = currentPortal === 'admin';
+  const isStaff = currentPortal === 'staff';
+  const isTeacher = currentPortal === 'teacher';
+
+  const teacherSchedule = isTeacher ? scheduleData.filter(s => s.teacher === 'Rajesh K') : [];
+
+  el = document.getElementById('mainContent');
+  el.innerHTML = `
+    <div class="stats-row fade-in show">
+      <div class="stat-card"><div class="stat-icon blue"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg></div>
+        <div class="stat-num">${activeStudents}</div><div class="stat-label">Active Students</div></div>
+      <div class="stat-card"><div class="stat-icon green"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div>
+        <div class="stat-num">₹${(collectedFees/1000).toFixed(1)}K</div><div class="stat-label">Fees Collected</div></div>
+      <div class="stat-card"><div class="stat-icon amber"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+        <div class="stat-num">₹${(dueFees/1000).toFixed(1)}K</div><div class="stat-label">Pending Dues</div></div>
+      <div class="stat-card"><div class="stat-icon red"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg></div>
+        <div class="stat-num">${pendingPayments}</div><div class="stat-label">Pending Payments</div></div>
+    </div>
+
+    ${isAdmin || isStaff ? `
+    <div class="quick-actions fade-in show">
+      <a class="quick-action" href="#" onclick="openAddStudent()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+        <div class="qa-label">Add Student</div>
+        <div class="qa-sub">Enroll new student</div>
+      </a>
+      <a class="quick-action" href="#" onclick="switchPage('fees', document.querySelector('[data-page=fees]'))">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+        <div class="qa-label">Record Payment</div>
+        <div class="qa-sub">Update fee status</div>
+      </a>
+      <a class="quick-action" href="#" onclick="switchPage('schedule', document.querySelector('[data-page=schedule]'))">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <div class="qa-label">View Schedule</div>
+        <div class="qa-sub">Class timings & batches</div>
+      </a>
+      <a class="quick-action" href="#" onclick="showPortalSwitch()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        <div class="qa-label">Switch Portal</div>
+        <div class="qa-sub">Admin / Staff / Teacher</div>
+      </a>
+    </div>` : ''}
+
+    ${isTeacher ? `
+    <div class="card section-mb fade-in show">
+      <div class="card-header"><h3>My Today's Schedule</h3></div>
+      <div class="card-body">
+        <div class="schedule-grid">
+          ${teacherSchedule.length ? teacherSchedule.map(s => `
+            <div class="schedule-card teacher-card">
+              <div class="time">${s.time}</div>
+              <div class="course">${s.course}</div>
+              <div class="batch">${s.batch} • ${s.room}</div>
+              <div class="teacher">${s.days}</div>
+              <div class="count">${s.students} students enrolled</div>
+            </div>
+          `).join('') : '<p style="color:#888;font-size:.85rem">No classes scheduled for today.</p>'}
+        </div>
+      </div>
+    </div>` : ''}
+
+    <div class="card section-mb fade-in show">
+      <div class="card-header">
+        <h3>Recent Students</h3>
+        <button class="btn btn-sm btn-primary-light" onclick="switchPage('students', document.querySelector('[data-page=students]'))">View All</button>
+      </div>
+      <div class="card-body">
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>Name</th><th>Course</th><th>Batch</th><th>Timing</th><th>Fee</th><th>Status</th>
+            </tr></thead>
+            <tbody>
+              ${students.slice(0,5).map(s => {
+                const feeStatus = s.paid >= s.fee ? 'paid' : s.paid > 0 ? 'partial' : 'due';
+                const feeLabel = s.paid >= s.fee ? 'Paid' : s.paid > 0 ? 'Partial' : 'Due';
+                return `<tr>
+                  <td><strong>${s.name}</strong></td>
+                  <td>${s.course}</td>
+                  <td>${s.batch}</td>
+                  <td>${s.timing}</td>
+                  <td>₹${s.fee.toLocaleString()}</td>
+                  <td><span class="status ${feeStatus}">${feeLabel}</span></td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card fade-in show">
+      <div class="card-header"><h3>Today's Class Schedule</h3></div>
+      <div class="card-body">
+        <div class="schedule-grid">
+          ${scheduleData.map(s => `
+            <div class="schedule-card">
+              <div class="time">${s.time}</div>
+              <div class="course">${s.course}</div>
+              <div class="batch">${s.batch} • ${s.room}</div>
+              <div class="teacher">${s.teacher} • ${s.days}</div>
+              <div class="count">${s.students} students</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ===== STUDENTS =====
+function renderStudents() {
+  el = document.getElementById('mainContent');
+  const canManage = currentPortal === 'admin' || currentPortal === 'staff';
+  el.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+      <div style="display:flex;gap:8px;align-items:center">
+        <input type="text" placeholder="Search students..." id="studentSearch" oninput="renderStudents()" style="padding:10px 14px;border:2px solid #e0e6ed;border-radius:8px;font-size:.85rem;outline:none;width:260px;font-family:'Inter',sans-serif">
+        <select id="courseFilter" onchange="renderStudents()" style="padding:10px 14px;border:2px solid #e0e6ed;border-radius:8px;font-size:.85rem;outline:none;font-family:'Inter',sans-serif;background:#fff">
+          <option value="">All Courses</option>
+          ${courses.map(c => `<option value="${c}">${c}</option>`).join('')}
+        </select>
+      </div>
+      ${canManage ? `<button class="btn btn-primary" onclick="openAddStudent()">+ Add Student</button>` : ''}
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>#</th><th>Student Name</th><th>Course</th><th>Phone</th><th>Batch / Timing</th><th>Fee (₹)</th><th>Paid (₹)</th><th>Due (₹)</th><th>Status</th>${canManage ? '<th>Action</th>' : ''}
+          </tr></thead>
+          <tbody id="studentsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  `;
+
+  const search = document.getElementById('studentSearch').value.toLowerCase();
+  const courseFilter = document.getElementById('courseFilter').value;
+  let filtered = students.filter(s =>
+    (s.name.toLowerCase().includes(search)) &&
+    (!courseFilter || s.course === courseFilter)
+  );
+
+  const tbody = document.getElementById('studentsTableBody');
+  if (!filtered.length) {
+    tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:40px;color:#888">No students found.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = filtered.map((s,i) => {
+    const due = s.fee - s.paid;
+    const statusClass = due <= 0 ? 'paid' : s.paid > 0 ? 'partial' : 'due';
+    const statusLabel = due <= 0 ? 'Paid' : s.paid > 0 ? 'Partial' : 'Due';
+    return `<tr>
+      <td>${i+1}</td>
+      <td><strong>${s.name}</strong></td>
+      <td>${s.course}</td>
+      <td>${s.phone}</td>
+      <td>${s.batch} / ${s.timing}</td>
+      <td>${s.fee.toLocaleString()}</td>
+      <td>${s.paid.toLocaleString()}</td>
+      <td style="color:${due > 0 ? '#dc2626' : '#16a34a'};font-weight:600">${due.toLocaleString()}</td>
+      <td><span class="status ${s.status}">${s.status}</span> / <span class="status ${statusClass}">${statusLabel}</span></td>
+      ${canManage ? `<td><button class="btn btn-sm btn-outline" onclick="editStudent(${s.id})" style="margin-right:6px">Edit</button><button class="btn btn-sm btn-danger" onclick="deleteStudent(${s.id})">Del</button></td>` : ''}
+    </tr>`;
+  }).join('');
+}
+
+// ===== FEES =====
+function renderFees() {
+  el = document.getElementById('mainContent');
+  const canManage = currentPortal === 'admin' || currentPortal === 'staff';
+  const totalDue = students.reduce((s, st) => s + (st.fee - st.paid), 0);
+  const totalCollected = students.reduce((s, st) => s + st.paid, 0);
+
+  el.innerHTML = `
+    <div class="stats-row fade-in show">
+      <div class="stat-card"><div class="stat-icon green"><div class="stat-num" style="font-size:1.5rem">₹${(totalCollected/1000).toFixed(1)}K</div><div class="stat-label">Total Collected</div></div></div>
+      <div class="stat-card"><div class="stat-icon red"><div class="stat-num" style="font-size:1.5rem;color:#dc2626">₹${(totalDue/1000).toFixed(1)}K</div><div class="stat-label">Total Due</div></div></div>
+      <div class="stat-card"><div class="stat-icon amber"><div class="stat-num" style="font-size:1.5rem">${students.filter(s => s.paid < s.fee).length}</div><div class="stat-label">Pending Students</div></div></div>
+      <div class="stat-card"><div class="stat-icon blue"><div class="stat-num" style="font-size:1.5rem">${students.filter(s => s.paid >= s.fee).length}</div><div class="stat-label">Settled Accounts</div></div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h3>Fee Details</h3></div>
+      <div class="card-body">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Student</th><th>Course</th><th>Total Fee</th><th>Paid</th><th>Due</th><th>Status</th>${canManage ? '<th>Action</th>' : ''}</tr></thead>
+            <tbody>
+              ${students.map(s => {
+                const due = s.fee - s.paid;
+                const statusClass = due <= 0 ? 'paid' : s.paid > 0 ? 'partial' : 'due';
+                const statusLabel = due <= 0 ? 'Paid' : s.paid > 0 ? 'Partial' : 'Due';
+                return `<tr>
+                  <td><strong>${s.name}</strong></td>
+                  <td style="font-size:.8rem;color:#888">${s.course}</td>
+                  <td>₹${s.fee.toLocaleString()}</td>
+                  <td>₹${s.paid.toLocaleString()}</td>
+                  <td style="color:${due > 0 ? '#dc2626' : '#16a34a'};font-weight:600">₹${due.toLocaleString()}</td>
+                  <td><span class="status ${statusClass}">${statusLabel}</span></td>
+                  ${canManage ? `<td><button class="btn btn-sm btn-success" onclick="recordPayment(${s.id})">Pay</button></td>` : ''}
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ===== SCHEDULE =====
+function renderSchedule() {
+  const isTeacher = currentPortal === 'teacher';
+  el = document.getElementById('mainContent');
+  el.innerHTML = `
+    <div class="tabs">
+      <button class="tab active" onclick="filterSchedule(this,'all')">All Batches</button>
+      <button class="tab" onclick="filterSchedule(this,'A')">Batch A</button>
+      <button class="tab" onclick="filterSchedule(this,'B')">Batch B</button>
+      <button class="tab" onclick="filterSchedule(this,'C')">Batch C</button>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3>Weekly Class Schedule</h3></div>
+      <div class="card-body">
+        <div class="schedule-grid" id="scheduleGrid">
+          ${scheduleData.map(s => `
+            <div class="schedule-card ${isTeacher && s.teacher === 'Rajesh K' ? 'teacher-card' : ''}" data-batch="${s.batch}">
+              <div class="time">${s.time}</div>
+              <div class="course">${s.course}</div>
+              <div class="batch">${s.batch} • ${s.room}</div>
+              <div class="teacher">${s.teacher}</div>
+              <div class="teacher">${s.days}</div>
+              <div class="count">${s.students} students enrolled</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function filterSchedule(btn, batch) {
+  document.querySelectorAll('.tabs .tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('#scheduleGrid .schedule-card').forEach(c => {
+    c.style.display = batch === 'all' || c.dataset.batch === batch ? 'block' : 'none';
+  });
+}
+
+// ===== REPORTS =====
+function renderReports() {
+  const totalFees = students.reduce((s, st) => s + st.fee, 0);
+  const collectedFees = students.reduce((s, st) => s + st.paid, 0);
+  const dueFees = totalFees - collectedFees;
+  const collectionRate = totalFees > 0 ? ((collectedFees / totalFees) * 100).toFixed(1) : 0;
+
+  el = document.getElementById('mainContent');
+  el.innerHTML = `
+    <div class="stats-row fade-in show">
+      <div class="stat-card"><div class="stat-icon blue"><div class="stat-num" style="font-size:1.5rem">${students.length}</div><div class="stat-label">Total Students</div></div></div>
+      <div class="stat-card"><div class="stat-icon green"><div class="stat-num" style="font-size:1.5rem">${collectionRate}%</div><div class="stat-label">Collection Rate</div></div></div>
+      <div class="stat-card"><div class="stat-icon amber"><div class="stat-num" style="font-size:1.5rem">${students.filter(s => s.status === 'active').length}</div><div class="stat-label">Active Enrollments</div></div></div>
+      <div class="stat-card"><div class="stat-icon red"><div class="stat-num" style="font-size:1.5rem;color:#dc2626">${students.filter(s => s.paid < s.fee).length}</div><div class="stat-label">Defaulters</div></div></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3>Course-wise Summary</h3></div>
+      <div class="card-body">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Course</th><th>Students</th><th>Total Fee</th><th>Collected</th><th>Due</th><th>Collection %</th></tr></thead>
+            <tbody>
+              ${courses.map(c => {
+                const sList = students.filter(s => s.course === c);
+                const total = sList.reduce((s, st) => s + st.fee, 0);
+                const collected = sList.reduce((s, st) => s + st.paid, 0);
+                const dueT = total - collected;
+                const rate = total > 0 ? ((collected/total)*100).toFixed(1) : 0;
+                return `<tr>
+                  <td>${c}</td>
+                  <td>${sList.length}</td>
+                  <td>₹${total.toLocaleString()}</td>
+                  <td>₹${collected.toLocaleString()}</td>
+                  <td style="color:${dueT > 0 ? '#dc2626' : '#16a34a'}">₹${dueT.toLocaleString()}</td>
+                  <td><span class="status ${rate >= 80 ? 'paid' : rate >= 40 ? 'partial' : 'due'}">${rate}%</span></td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ===== SETTINGS =====
+function renderSettings() {
+  el = document.getElementById('mainContent');
+  el.innerHTML = `
+    <div class="card section-mb">
+      <div class="card-header"><h3>Institute Settings</h3></div>
+      <div class="card-body">
+        <div class="form-row">
+          <div class="form-group"><label>Institute Name</label><input type="text" value="CSC Computer Education" style="width:100%;padding:10px 14px;border:2px solid #e0e6ed;border-radius:8px;font-size:.9rem;outline:none;font-family:'Inter',sans-serif"></div>
+          <div class="form-group"><label>Phone</label><input type="text" value="+91 96886 78111" style="width:100%;padding:10px 14px;border:2px solid #e0e6ed;border-radius:8px;font-size:.9rem;outline:none;font-family:'Inter',sans-serif"></div>
+          <div class="form-group"><label>Email</label><input type="email" value="info@csccomputereducation.in" style="width:100%;padding:10px 14px;border:2px solid #e0e6ed;border-radius:8px;font-size:.9rem;outline:none;font-family:'Inter',sans-serif"></div>
+          <div class="form-group"><label>Branch</label><input type="text" value="Arcot, Tamil Nadu" style="width:100%;padding:10px 14px;border:2px solid #e0e6ed;border-radius:8px;font-size:.9rem;outline:none;font-family:'Inter',sans-serif"></div>
+        </div>
+        <button class="btn btn-primary" style="margin-top:8px">Save Changes</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3>Staff Accounts</h3></div>
+      <div class="card-body">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Name</th><th>Role</th><th>Email</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Admin User</strong></td><td>Administrator</td><td>admin@csc.in</td><td><span class="status active">Active</span></td></tr>
+              <tr><td><strong>Staff Coordinator</strong></td><td>Staff Member</td><td>staff@csc.in</td><td><span class="status active">Active</span></td></tr>
+              <tr><td><strong>Rajesh K</strong></td><td>Senior Teacher</td><td>rajesh@csc.in</td><td><span class="status active">Active</span></td></tr>
+              <tr><td><strong>Priya S</strong></td><td>Teacher</td><td>priya@csc.in</td><td><span class="status active">Active</span></td></tr>
+              <tr><td><strong>Suresh M</strong></td><td>Teacher</td><td>suresh@csc.in</td><td><span class="status active">Active</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ===== MODAL =====
+function openModal(title, body) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalBody').innerHTML = body;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+document.getElementById('modalOverlay').addEventListener('click', function(e) { if (e.target === this) closeModal(); });
+
+// ===== ADD / EDIT STUDENT =====
+function openAddStudent(editId) {
+  const s = editId ? students.find(st => st.id === editId) : null;
+  const title = s ? 'Edit Student' : 'Add New Student';
+
+  openModal(title, `
+    <div class="form-row">
+      <div class="form-group"><label>Full Name</label><input id="sName" value="${s ? s.name : ''}" placeholder="Student name"></div>
+      <div class="form-group"><label>Phone</label><input id="sPhone" value="${s ? s.phone : ''}" placeholder="Phone number"></div>
+      <div class="form-group"><label>Course</label>
+        <select id="sCourse">
+          ${courses.map(c => `<option value="${c}" ${s && s.course === c ? 'selected' : ''}>${c}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group"><label>Batch</label>
+        <select id="sBatch">
+          ${['Batch A','Batch B','Batch C'].map(b => `<option value="${b}" ${s && s.batch === b ? 'selected' : ''}>${b}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group"><label>Timing</label>
+        <select id="sTiming">
+          ${['Morning 8-10','Afternoon 2-4','Evening 6-8'].map(t => `<option value="${t}" ${s && s.timing === t ? 'selected' : ''}>${t}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group"><label>Teacher</label>
+        <select id="sTeacher">
+          ${teachers.map(t => `<option value="${t}" ${s && s.teacher === t ? 'selected' : ''}>${t}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group"><label>Total Fee (₹)</label><input type="number" id="sFee" value="${s ? s.fee : ''}" placeholder="Fee amount"></div>
+      <div class="form-group"><label>Amount Paid (₹)</label><input type="number" id="sPaid" value="${s ? s.paid : '0'}" placeholder="Amount paid"></div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px">
+      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="${s ? `saveStudent(${s.id})` : 'saveStudent()'}">${s ? 'Save Changes' : 'Add Student'}</button>
+    </div>
+  `);
+}
+
+function saveStudent(editId) {
+  const data = {
+    name: document.getElementById('sName').value,
+    course: document.getElementById('sCourse').value,
+    phone: document.getElementById('sPhone').value,
+    batch: document.getElementById('sBatch').value,
+    timing: document.getElementById('sTiming').value,
+    teacher: document.getElementById('sTeacher').value,
+    fee: parseInt(document.getElementById('sFee').value) || 0,
+    paid: parseInt(document.getElementById('sPaid').value) || 0,
+  };
+
+  if (!data.name || !data.phone) { alert('Please fill in name and phone.'); return; }
+
+  if (editId) {
+    const idx = students.findIndex(s => s.id === editId);
+    if (idx >= 0) students[idx] = { ...students[idx], ...data };
+  } else {
+    students.push({ id: students.length + 1, ...data, status: 'active', enrolled: new Date().toISOString().split('T')[0] });
+  }
+
+  closeModal();
+  renderPage(currentPage);
+}
+
+function editStudent(id) { openAddStudent(id); }
+
+function deleteStudent(id) {
+  if (confirm('Remove this student from the system?')) {
+    students = students.filter(s => s.id !== id);
+    renderPage(currentPage);
+  }
+}
+
+function recordPayment(id) {
+  const s = students.find(st => st.id === id);
+  if (!s) return;
+  const due = s.fee - s.paid;
+  openModal('Record Payment', `
+    <p style="margin-bottom:16px;color:#555;font-size:.88rem">Student: <strong>${s.name}</strong> | Course: ${s.course}<br>Total Fee: ₹${s.fee.toLocaleString()} | Paid: ₹${s.paid.toLocaleString()} | Due: <strong style="color:#dc2626">₹${due.toLocaleString()}</strong></p>
+    <div class="form-group"><label>Payment Amount (₹)</label><input type="number" id="payAmount" value="${due}" max="${due}" style="width:100%;padding:12px 14px;border:2px solid #e0e6ed;border-radius:8px;font-size:1rem;outline:none;font-family:'Inter',sans-serif"></div>
+    <div class="form-group"><label>Payment Method</label>
+      <select id="payMethod" style="width:100%;padding:12px 14px;border:2px solid #e0e6ed;border-radius:8px;font-size:.9rem;outline:none;font-family:'Inter',sans-serif;background:#fff">
+        <option>Cash</option><option>UPI / GPay</option><option>Bank Transfer</option><option>Card</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px">
+      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-success" onclick="confirmPayment(${id})">Record Payment</button>
+    </div>
+  `);
+}
+
+function confirmPayment(id) {
+  const s = students.find(st => st.id === id);
+  if (!s) return;
+  const amount = parseInt(document.getElementById('payAmount').value) || 0;
+  if (amount <= 0 || amount > (s.fee - s.paid)) { alert('Enter a valid amount.'); return; }
+  s.paid += amount;
+  closeModal();
+  renderPage(currentPage);
+}
+
+// ===== NOTIFICATION =====
+function showNotification() {
+  openModal('Notifications', `
+    <div class="fee-row"><div><div class="student">Meena S</div><div class="course">Fee due — ₹25,000 remaining</div></div><span class="status due">Due</span></div>
+    <div class="fee-row"><div><div class="student">Divya B</div><div class="course">Partial payment — ₹5,000 paid</div></div><span class="status partial">Partial</span></div>
+    <div class="fee-row"><div><div class="student">Naveen Kumar G</div><div class="course">Mid-term exam next week</div></div><span class="status active">Info</span></div>
+    <div class="fee-row"><div><div class="student">Batch A</div><div class="course">Lab maintenance on Saturday</div></div><span class="status pending">Notice</span></div>
+  `);
+}
+
+// ===== ENTER KEY FOR LOGIN =====
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && !document.getElementById('loginScreen').classList.contains('hidden')) {
+    handleLogin();
+  }
+});
+</script>
+</body>
+</html>
