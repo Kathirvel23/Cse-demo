@@ -221,18 +221,18 @@ table .status.partial{background:#fef4e6;color:#d97706}
         </select>
       </div>
       <div class="form-group">
-        <label>Email</label>
-        <input type="email" id="loginEmail" value="admin@csc.in" placeholder="Enter your email">
+        <label>Username</label>
+        <input type="text" id="loginUser" placeholder="Enter any username" value="Demo User">
       </div>
       <div class="form-group">
         <label>Password</label>
-        <input type="password" id="loginPassword" value="password" placeholder="Enter your password">
+        <input type="password" id="loginPass" placeholder="Enter any password" value="123456">
       </div>
       <button class="btn btn-primary btn-block" onclick="handleLogin()">
         Sign In
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l5 5-5 5"/></svg>
       </button>
-      <p style="text-align:center;margin-top:16px;font-size:.75rem;color:#999">Demo: Click any portal to explore</p>
+      <p style="text-align:center;margin-top:16px;font-size:.75rem;color:#999">Demo: any username &amp; password works</p>
     </div>
   </div>
 </div>
@@ -368,15 +368,16 @@ let currentPage = 'dashboard';
 // ===== LOGIN =====
 function handleLogin() {
   const portal = document.getElementById('loginPortal').value;
+  const username = document.getElementById('loginUser').value.trim() || 'User';
   currentPortal = portal;
+
   document.getElementById('loginScreen').classList.add('hidden');
   document.getElementById('appLayout').classList.add('active');
 
-  const names = { admin:'Admin User', staff:'Staff Coordinator', teacher:'Rajesh K' };
   const roles = { admin:'Administrator', staff:'Staff Member', teacher:'Senior Teacher' };
-  document.getElementById('sidebarName').textContent = names[portal];
+  document.getElementById('sidebarName').textContent = username;
   document.getElementById('sidebarRole').textContent = roles[portal];
-  document.getElementById('sidebarAvatar').textContent = names[portal][0];
+  document.getElementById('sidebarAvatar').textContent = username.charAt(0).toUpperCase();
   document.getElementById('portalBadge').textContent = portal.charAt(0).toUpperCase() + portal.slice(1);
 
   document.getElementById('loginScreen').style.display = 'none';
